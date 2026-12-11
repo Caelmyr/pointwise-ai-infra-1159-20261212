@@ -1,0 +1,60 @@
+{
+  "assignment": {
+    "tape": "trace",
+    "job": "display"
+  },
+  "coast": {
+    "card": "card-a",
+    "clock": 2
+  },
+  "cut-1": {
+    "tape": "trace",
+    "offset": 0,
+    "receipt": "cut-1",
+    "hex": "030104"
+  },
+  "cut-2": {
+    "tape": "trace",
+    "offset": 3,
+    "receipt": "cut-2",
+    "hex": "010202060711d76a3d"
+  },
+  "cut-3": {
+    "tape": "trace",
+    "offset": 12,
+    "receipt": "cut-3",
+    "hex": "0004010503070108ebeb0bb700"
+  },
+  "legacy-card": {
+    "card": "card-a",
+    "slots": 3,
+    "clock": 0,
+    "skip": false
+  },
+  "pair": {
+    "card": "card-a",
+    "job": "display"
+  },
+  "passed": {
+    "card": "card-a",
+    "clock": 4
+  },
+  "pulse-first": {
+    "card": "card-a",
+    "job": "display",
+    "maximum": 1,
+    "receipt": "first"
+  },
+  "pulse-next": {
+    "card": "card-a",
+    "job": "display",
+    "maximum": 3,
+    "receipt": "next"
+  },
+  "wide-card": {
+    "card": "card-a",
+    "slots": 3,
+    "clock": 0,
+    "skip": true
+  }
+}
