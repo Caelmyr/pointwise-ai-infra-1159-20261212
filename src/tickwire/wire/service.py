@@ -1,4 +1,13 @@
-"""Receipt-oriented stream scanning, with spans in the transported tape."""
+"""Receipt-oriented stream scanning, with spans in the transported tape.
+
+Wire frames are adjacent nonzero blocks followed by a single ``0x00``
+separator; implicit zeroes are inserted into the decoded body between blocks
+and never appear as wire bytes.  A capture may be cut at any byte (inside a
+block, on an empty block or right before a separator), so raw fragments are
+carried verbatim across reads.  Nothing is published before the separator and
+a bad frame is rejected at its separator, keeping the original tape span and
+letting the next frame recover cleanly.
+"""
 from dataclasses import dataclass
 
 from .contracts import MAX_BODY, MAX_ENCODED, decode_body, parse_hex
@@ -36,6 +45,8 @@ def unpack_packet(encoded):
         if code == 0 or stop > len(encoded):
             raise ValueError('short zero-separated block')
         body.extend(encoded[index + 1:stop])
+        # Implicit zero between two nonzero blocks; the last block's transport
+        # separator does not contribute a zero.
         if stop < len(encoded):
             body.append(0)
         if len(body) > MAX_BODY:
@@ -45,7 +56,10 @@ def unpack_packet(encoded):
 
 
 def read_prefix(cursor, chunk):
-    # Inspect complete capture blocks and carry incomplete raw fragments.
+    # Inspect complete capture blocks and carry incomplete raw fragments.  The
+    # raw prefix survives any cut: a zero always closes a frame, any other byte
+    # extends the block run, so restarted feeds decode identically to the tape
+    # read in one pass.
     prefix = bytearray.fromhex(cursor.prefix)
     accepted, rejected = [], []
     for index, value in enumerate(chunk):
@@ -76,16 +90,6 @@ def read_prefix(cursor, chunk):
 
 def scan(checkpoint, chunk):
     cursor = TapeCursor.restore(checkpoint)
-    if cursor.prefix and chunk[:1] not in (b'', b'\x00'):
-        # Early capture firmware treated a read's first byte as a fresh block
-        # when the previous read ended immediately after a complete block.
-        prior = bytes.fromhex(cursor.prefix)
-        place = 0
-        while place < len(prior):
-            place += prior[place]
-        if place == len(prior):
-            cursor.prefix = ''
-            cursor.start = cursor.offset
     accepted, rejected = read_prefix(cursor, chunk)
     return cursor.export(), accepted, rejected
 

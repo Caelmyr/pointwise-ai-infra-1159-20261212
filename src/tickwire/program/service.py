@@ -1,10 +1,5 @@
 """Queue sizing and annotated playback projections."""
-from .contracts import MAX_SKIP, idle, sample, skip, ticks_for
-
-
-def contiguous(rows, index, slots):
-    """The initial dispatcher sends probes as a compact sequence."""
-    return [sample(row) for row in rows[index:index + slots]]
+from .contracts import MAX_SKIP, idle, skip, ticks_for
 
 
 def spacing(gap, supports_skip, slots):

@@ -42,6 +42,7 @@ WRITES = {
     'load': controller.dispatch,
     'pulse': controller.execute,
     'rejoin': partial(from_index, 'cards', hardware.rejoin),
+    'run-rejoin': controller.reattach,
 }
 READS = {
     'inspect': partial(from_index, 'tapes', capture.inspect),
@@ -49,6 +50,7 @@ READS = {
     'order-view': partial(from_index, 'orders', orders.view),
     'card-view': partial(from_index, 'cards', hardware.show),
     'run-view': controller.inspect,
+    'run-plan': controller.plan_view,
     'trail': history,
     'tape-export': partial(from_index, 'tapes', index.contents),
     'tapes': partial(from_index, 'tapes', index.list_tapes),
